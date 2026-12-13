@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🌟 小星星奖励本（多设备同步版）</title>
+  <title>🌟 小朋友加星星奖励本</title>
   <style>
     :root {
       --bg: #fff9eb;
       --card: #ffffff;
       --primary: #ff9f1c;
       --accent: #2ec4b6;
-      --blue: #3b82f6;
       --danger: #ff595e;
       --text: #2b2d42;
       --border: #f1e6d0;
@@ -34,16 +33,10 @@
       font-weight: 700; cursor: pointer; background: #e9ecef; color: var(--text);
     }
     .lock-btn.locked { background: #ffe5e5; color: #c92a2a; }
-    .sync-bar {
-      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 14px;
+    .tip-bar {
+      background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #92400e;
     }
-    .sync-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .sync-input {
-      flex: 1; min-width: 140px; padding: 8px 10px; border: 1.5px solid #93c5fd;
-      border-radius: 10px; font-size: 14px; background: #fff;
-    }
-    .sync-status { font-size: 12px; color: #1d4ed8; margin-top: 6px; }
     .profiles { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .profile-tab {
       border: 2px solid var(--border); background: var(--card); border-radius: 999px;
@@ -56,22 +49,40 @@
       margin-bottom: 14px;
     }
     .hero { text-align: center; background: linear-gradient(135deg, #fff3cd, #ffe8a1); }
-    .hero-name { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .hero-name {
+      display: inline-block; font-size: 18px; font-weight: 800; margin-bottom: 6px;
+      padding: 2px 10px; border-radius: 8px; transition: background 0.15s;
+    }
+    .hero-name.editable { cursor: pointer; }
+    .hero-name.editable:hover, .hero-name.editable:active {
+      background: rgba(255, 255, 255, 0.55);
+    }
     .star-count { font-size: 38px; font-weight: 900; color: #d97706; line-height: 1.1; }
     .crown-note { font-size: 12px; color: #856404; margin-top: 4px; }
     .star-wall {
       display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
       margin-top: 12px; min-height: 34px; font-size: 24px;
     }
-    .quick-adjust { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+    .quick-adjust { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
     .btn {
       border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px;
       font-weight: 700; cursor: pointer; transition: transform 0.08s;
     }
     .btn:active { transform: scale(0.96); }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-star-big {
+      padding: 13px 22px;
+      min-height: 48px;
+      font-size: 16px;
+      border-radius: 14px;
+    }
+    .btn-task-star {
+      padding: 12px 14px;
+      min-height: 46px;
+      font-size: 15px;
+      border-radius: 12px;
+    }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-blue { background: var(--blue); color: #fff; }
     .btn-ghost { background: #f3f4f6; color: var(--text); }
     .section-header {
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
@@ -114,29 +125,24 @@
 <body>
   <div class="container">
     <div class="topbar">
-      <div class="title">🌟 小星星奖励本</div>
+      <div class="title">🌟 小朋友加星星奖励本</div>
       <button id="lockToggle" class="lock-btn" onclick="toggleLock()">🔓 家长模式（点击锁定）</button>
     </div>
 
-    <div class="sync-bar">
-      <div class="sync-row">
-        <input id="familyCodeInput" class="sync-input" type="text" placeholder="输入家庭暗号（如：baobao2026）" />
-        <button class="btn btn-blue" onclick="bindAndPull()">☁️ 绑定并拉取</button>
-        <button class="btn btn-ghost" onclick="pushCloud()">⬆️ 立即上传</button>
-      </div>
-      <div class="sync-status" id="syncStatus">提示：输入相同「家庭暗号」即可在手机、iPad、电脑间同步星星。</div>
+    <div class="tip-bar">
+      当前为<strong>本地保存模式</strong>：星星与记录自动保存在当前浏览器中，无需联网同步；家长模式下点击宝贝名字可直接改名。
     </div>
 
     <div class="profiles" id="profileTabs"></div>
 
     <div class="card hero">
-      <div class="hero-name" id="currentChildName">宝贝</div>
+      <div class="hero-name" id="currentChildName" onclick="handleNameClick()">宝贝</div>
       <div class="star-count" id="starTotal">0 ⭐</div>
       <div class="crown-note">每满 10 颗星星自动点亮一顶超级皇冠 👑</div>
       <div class="star-wall" id="starWall"></div>
       <div class="quick-adjust parent-only">
-        <button class="btn btn-primary" onclick="changeStars(1, '家长手动加星')">+1 颗星</button>
-        <button class="btn btn-ghost" onclick="changeStars(-1, '家长手动调整')">-1 颗星</button>
+        <button class="btn btn-primary btn-star-big" onclick="changeStars(1, '家长手动加星')">+1 颗星</button>
+        <button class="btn btn-ghost btn-star-big" onclick="changeStars(-1, '家长手动调整')">-1 颗星</button>
       </div>
     </div>
 
@@ -194,18 +200,12 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'kids_star_tracker_sync_v2';
-    const CODE_KEY = 'kids_star_family_code_v2';
-    // 免费公共键值存储端点（无需注册，按家庭暗号隔离 key）
-    const CLOUD_BASE = 'https://kvdb.io/VknXRzVLUTSmYR5oRYd55u';
-
+    const STORAGE_KEY = 'kids_star_tracker_local_v5';
     const defaultState = {
-      updatedAt: Date.now(),
       locked: false,
       activeId: 'kid_1',
       children: [
-        { id: 'kid_1', name: '大宝', stars: 3, logs: [] },
-        { id: 'kid_2', name: '二宝', stars: 1, logs: [] }
+        { id: 'kid_1', name: '大宝', stars: 3, logs: [] }
       ],
       tasks: [
         { id: 't1', name: '按时独立吃饭', stars: 1 },
@@ -221,82 +221,11 @@
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
-    let familyCode = localStorage.getItem(CODE_KEY) || '';
     let modalMode = '';
 
-    document.getElementById('familyCodeInput').value = familyCode;
-
-    function setStatus(msg, isErr = false) {
-      const el = document.getElementById('syncStatus');
-      el.textContent = msg;
-      el.style.color = isErr ? '#dc2626' : '#1d4ed8';
-    }
-
-    function getCloudUrl(code) {
-      const safeKey = encodeURIComponent('star_' + code.trim().toLowerCase());
-      return `${CLOUD_BASE}/${safeKey}`;
-    }
-
-    async function pushCloud(silent = false) {
-      const code = document.getElementById('familyCodeInput').value.trim();
-      if (!code) {
-        if (!silent) setStatus('请先输入一个「家庭暗号」再同步。', true);
-        return;
-      }
-      familyCode = code;
-      localStorage.setItem(CODE_KEY, familyCode);
-      if (!silent) setStatus('正在上传到云端...');
-      try {
-        const res = await fetch(getCloudUrl(code), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const now = new Date();
-        const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
-        setStatus(`✅ 已同步到云端（暗号：${code} · ${t}）`);
-      } catch (e) {
-        setStatus('⚠️ 本地已保存，但云端同步失败（请检查网络或稍后重试）。', true);
-      }
-    }
-
-    async function bindAndPull(isAuto = false) {
-      const code = document.getElementById('familyCodeInput').value.trim();
-      if (!code) {
-        if (!isAuto) setStatus('请先输入一个「家庭暗号」（例如：wang2026）。', true);
-        return;
-      }
-      familyCode = code;
-      localStorage.setItem(CODE_KEY, familyCode);
-      setStatus('正在从云端拉取最新星星数据...');
-      try {
-        const res = await fetch(getCloudUrl(code), { cache: 'no-store' });
-        if (res.status === 404) {
-          setStatus(`云端暂无暗号「${code}」的数据，已为你初始化并上传当前数据...`);
-          await pushCloud(true);
-          return;
-        }
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const cloudData = await res.json();
-        if (cloudData && Array.isArray(cloudData.children)) {
-          state = cloudData;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          render();
-          setStatus(`✅ 已从云端拉取最新数据（暗号：${code}）`);
-        }
-      } catch (e) {
-        setStatus('⚠️ 云端拉取失败，当前显示本地缓存数据。', true);
-      }
-    }
-
-    function save(syncToCloud = true) {
-      state.updatedAt = Date.now();
+    function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       render();
-      if (syncToCloud && document.getElementById('familyCodeInput').value.trim()) {
-        pushCloud(true);
-      }
     }
 
     function playTone(freq = 660) {
@@ -327,13 +256,13 @@
       child.logs.unshift({ time, reason, delta });
       child.logs = child.logs.slice(0, 30);
       playTone(delta > 0 ? 780 : 420);
-      save(true);
+      save();
     }
 
     function toggleLock() {
       if (!state.locked) {
         state.locked = true;
-        save(false);
+        save();
         return;
       }
       const a = Math.floor(Math.random() * 20) + 12;
@@ -341,15 +270,31 @@
       const input = prompt(`家长解锁验证：${a} + ${b} 等于多少？`);
       if (Number(input) === a + b) {
         state.locked = false;
-        save(false);
+        save();
       } else if (input !== null) {
         alert('答案不对哦，保持儿童锁定状态。');
       }
     }
 
+    function handleNameClick() {
+      if (state.locked) return;
+      openEditNameModal();
+    }
+
+    function openEditNameModal() {
+      const child = getActiveChild();
+      modalMode = 'editChildName';
+      document.getElementById('modalInputName').value = child.name;
+      document.getElementById('modalInputName').placeholder = '输入小朋友新名字';
+      document.getElementById('modalInputNum').classList.add('hidden');
+      document.getElementById('modalTitle').textContent = '修改小朋友名字';
+      document.getElementById('modalMask').classList.remove('hidden');
+    }
+
     function openAddModal(mode) {
       modalMode = mode;
       document.getElementById('modalInputName').value = '';
+      document.getElementById('modalInputName').placeholder = mode === 'child' ? '输入小朋友名字' : '输入名称（例如：按时刷牙）';
       document.getElementById('modalInputNum').value = mode === 'reward' ? 5 : 1;
       document.getElementById('modalInputNum').classList.remove('hidden');
       document.getElementById('modalTitle').textContent =
@@ -366,7 +311,9 @@
       const name = document.getElementById('modalInputName').value.trim();
       const num = Math.max(1, Number(document.getElementById('modalInputNum').value) || 1);
       if (!name) return alert('请输入名称');
-      if (modalMode === 'task') {
+      if (modalMode === 'editChildName') {
+        getActiveChild().name = name;
+      } else if (modalMode === 'task') {
         state.tasks.push({ id: 't' + Date.now(), name, stars: num });
       } else if (modalMode === 'reward') {
         state.rewards.push({ id: 'r' + Date.now(), name, cost: num });
@@ -376,19 +323,19 @@
         state.activeId = id;
       }
       closeModal();
-      save(true);
+      save();
     }
 
     function removeItem(type, id) {
       if (type === 'task') state.tasks = state.tasks.filter(t => t.id !== id);
       if (type === 'reward') state.rewards = state.rewards.filter(r => r.id !== id);
-      save(true);
+      save();
     }
 
     function clearLogs() {
       if (!confirm('确定清空当前宝贝的记录吗？（星星总数不会清零）')) return;
       getActiveChild().logs = [];
-      save(true);
+      save();
     }
 
     function openBackupModal() {
@@ -409,7 +356,7 @@
         if (!parsed || !Array.isArray(parsed.children)) throw new Error();
         state = parsed;
         document.getElementById('backupMask').classList.add('hidden');
-        save(true);
+        save();
         alert('恢复成功！');
       } catch (e) {
         alert('备份文本格式不正确，请检查是否完整复制。');
@@ -427,11 +374,15 @@
 
       const tabs = document.getElementById('profileTabs');
       tabs.innerHTML = state.children.map(c =>
-        `<button class="profile-tab ${c.id === state.activeId ? 'active' : ''}" onclick="state.activeId='${c.id}';save(false);">${c.name}</button>`
+        `<button class="profile-tab ${c.id === state.activeId ? 'active' : ''}" onclick="state.activeId='${c.id}';save();">${c.name}</button>`
       ).join('') + (state.locked ? '' : `<button class="profile-tab" onclick="openAddModal('child')">+ 添加宝贝</button>`);
 
       const child = getActiveChild();
-      document.getElementById('currentChildName').textContent = `${child.name}的荣誉墙`;
+      const nameEl = document.getElementById('currentChildName');
+      nameEl.textContent = `${child.name}的荣誉墙`;
+      nameEl.classList.toggle('editable', !state.locked);
+      nameEl.title = state.locked ? '' : '点击修改名字';
+
       document.getElementById('starTotal').textContent = `${child.stars} ⭐`;
 
       const crowns = Math.floor(child.stars / 10);
@@ -447,7 +398,7 @@
             <div class="item-name">${t.name}</div>
             ${state.locked ? '' : `<button class="del-btn" onclick="removeItem('task','${t.id}')">×</button>`}
           </div>
-          <button class="btn btn-primary" ${state.locked ? 'disabled' : ''} onclick="changeStars(${t.stars}, '${t.name}')">+${t.stars} ⭐</button>
+          <button class="btn btn-primary btn-task-star" ${state.locked ? 'disabled' : ''} onclick="changeStars(${t.stars}, '${t.name}')">+${t.stars} ⭐</button>
         </div>
       `).join('');
 
@@ -472,9 +423,6 @@
     }
 
     render();
-    if (familyCode) {
-      bindAndPull(true);
-    }
   </script>
 </body>
 </html>
