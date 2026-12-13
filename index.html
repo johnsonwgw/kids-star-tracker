@@ -3,1344 +3,478 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🌟 小朋友加星星奖励本</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & ZCOOL KuaiLe (站酷快乐体增加童趣感，回退到系统圆体) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+  <title>🌟 小星星奖励本（多设备同步版）</title>
   <style>
+    :root {
+      --bg: #fff9eb;
+      --card: #ffffff;
+      --primary: #ff9f1c;
+      --accent: #2ec4b6;
+      --blue: #3b82f6;
+      --danger: #ff595e;
+      --text: #2b2d42;
+      --border: #f1e6d0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(160deg, #FFFDF5 0%, #FFF7DC 45%, #EAF6FF 100%);
-      min-height: 100vh;
-      color: #4A3F35;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 44px;
     }
-
-    .font-cute {
-      font-family: 'ZCOOL KuaiLe', 'Inter', cursive, sans-serif;
+    .container { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px; flex-wrap: wrap;
     }
-
-    /* 柔和童趣卡片阴影 */
-    .card-warm {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      border: 2px solid #FFF1C9;
-      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.12), 0 4px 10px -2px rgba(59, 130, 246, 0.06);
+    .title { font-size: 19px; font-weight: 800; color: #d97706; }
+    .lock-btn {
+      border: none; border-radius: 999px; padding: 7px 13px; font-size: 13px;
+      font-weight: 700; cursor: pointer; background: #e9ecef; color: var(--text);
     }
-
-    /* 星星闪烁与弹跳动画 */
-    @keyframes starPop {
-      0% { transform: scale(0.4) rotate(-25deg); opacity: 0; }
-      60% { transform: scale(1.25) rotate(10deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    .lock-btn.locked { background: #ffe5e5; color: #c92a2a; }
+    .sync-bar {
+      background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px;
     }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+    .sync-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .sync-input {
+      flex: 1; min-width: 140px; padding: 8px 10px; border: 1.5px solid #93c5fd;
+      border-radius: 10px; font-size: 14px; background: #fff;
     }
-
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55)); }
-      50% { filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.9)); }
+    .sync-status { font-size: 12px; color: #1d4ed8; margin-top: 6px; }
+    .profiles { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .profile-tab {
+      border: 2px solid var(--border); background: var(--card); border-radius: 999px;
+      padding: 7px 14px; font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap;
     }
-
-    .animate-star-pop {
-      animation: starPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    .profile-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); border-radius: 20px; padding: 16px;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.08); border: 1px solid var(--border);
+      margin-bottom: 14px;
     }
-
-    .animate-float {
-      animation: floatSlow 3s ease-in-out infinite;
+    .hero { text-align: center; background: linear-gradient(135deg, #fff3cd, #ffe8a1); }
+    .hero-name { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .star-count { font-size: 38px; font-weight: 900; color: #d97706; line-height: 1.1; }
+    .crown-note { font-size: 12px; color: #856404; margin-top: 4px; }
+    .star-wall {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      margin-top: 12px; min-height: 34px; font-size: 24px;
     }
-
-    .star-glow {
-      animation: pulseGlow 2.4s ease-in-out infinite;
+    .quick-adjust { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 12px; font-size: 13px;
+      font-weight: 700; cursor: pointer; transition: transform 0.08s;
     }
-
-    /* 飘升的 +1⭐ 粒子特效 */
-    @keyframes flyUpFade {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, 0) scale(0.8);
-      }
-      50% {
-        opacity: 1;
-        transform: translate(-50%, -45px) scale(1.25);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -85px) scale(1);
-      }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-ghost { background: #f3f4f6; color: var(--text); }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
     }
-
-    .floating-badge {
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      font-weight: 800;
-      animation: flyUpFade 0.95s ease-out forwards;
+    .section-title { font-size: 15px; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .item-card {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 11px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+      background: #fffdf9;
     }
-
-    /* 自定义滚动条 */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .item-name { font-weight: 700; font-size: 14px; line-height: 1.3; }
+    .del-btn {
+      border: none; background: transparent; color: #adb5bd; font-size: 16px;
+      cursor: pointer; padding: 0 4px;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #FCD34D;
-      border-radius: 9999px;
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed #eee; font-size: 13px;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+    .log-item:last-child { border-bottom: none; }
+    .plus { color: #16a34a; font-weight: 800; }
+    .minus { color: #dc2626; font-weight: 800; }
+    .hidden { display: none !important; }
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 99;
     }
+    .modal {
+      background: #fff; border-radius: 18px; padding: 18px; width: 100%; max-width: 380px;
+    }
+    .modal input, .modal textarea {
+      width: 100%; padding: 10px; border: 1.5px solid #ddd; border-radius: 10px;
+      font-size: 14px; margin: 8px 0 12px; font-family: inherit;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
   </style>
 </head>
-<body class="pb-16 selection:bg-amber-200">
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="title">🌟 小星星奖励本</div>
+      <button id="lockToggle" class="lock-btn" onclick="toggleLock()">🔓 家长模式（点击锁定）</button>
+    </div>
 
-  <!-- 顶部导航栏：多宝贝切换、音效开关、家长/儿童模式锁定 -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-amber-100 px-4 py-3 shadow-sm">
-    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- 左侧标题与宝贝选择 -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 to-orange-400 flex items-center justify-center text-2xl shadow-sm animate-float">
-          🌟
-        </div>
-        <div>
-          <h1 class="font-cute text-lg sm:text-xl text-amber-600 tracking-wide leading-tight">小星星奖励本</h1>
-          <!-- 宝贝档案切换栏 -->
-          <div class="flex items-center gap-1.5 mt-0.5 flex-wrap" id="childSwitcherBar">
-            <!-- JS 动态渲染宝贝标签 -->
-          </div>
-        </div>
+    <div class="sync-bar">
+      <div class="sync-row">
+        <input id="familyCodeInput" class="sync-input" type="text" placeholder="输入家庭暗号（如：baobao2026）" />
+        <button class="btn btn-blue" onclick="bindAndPull()">☁️ 绑定并拉取</button>
+        <button class="btn btn-ghost" onclick="pushCloud()">⬆️ 立即上传</button>
       </div>
+      <div class="sync-status" id="syncStatus">提示：输入相同「家庭暗号」即可在手机、iPad、电脑间同步星星。</div>
+    </div>
 
-      <!-- 右侧控制按钮：静音 & 家长/儿童模式 -->
-      <div class="flex items-center gap-2">
-        <button
-          id="soundToggleBtn"
-          onclick="toggleSound()"
-          title="音效开关"
-          class="p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 transition active:scale-95 flex items-center gap-1 text-sm font-semibold"
-        >
-          <span id="soundIcon">🔊</span>
-          <span class="hidden sm:inline" id="soundLabel">音效开</span>
-        </button>
+    <div class="profiles" id="profileTabs"></div>
 
-        <button
-          id="modeToggleBtn"
-          onclick="handleModeToggle()"
-          class="px-3.5 py-2.5 rounded-2xl font-bold text-sm transition active:scale-95 flex items-center gap-1.5 shadow-sm border"
-        >
-          <span id="modeIcon">🔓</span>
-          <span id="modeLabel">家长模式</span>
-        </button>
+    <div class="card hero">
+      <div class="hero-name" id="currentChildName">宝贝</div>
+      <div class="star-count" id="starTotal">0 ⭐</div>
+      <div class="crown-note">每满 10 颗星星自动点亮一顶超级皇冠 👑</div>
+      <div class="star-wall" id="starWall"></div>
+      <div class="quick-adjust parent-only">
+        <button class="btn btn-primary" onclick="changeStars(1, '家长手动加星')">+1 颗星</button>
+        <button class="btn btn-ghost" onclick="changeStars(-1, '家长手动调整')">-1 颗星</button>
       </div>
     </div>
-  </header>
 
-  <!-- 主体内容容器 -->
-  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">✅ 表现好得星星</div>
+        <button class="btn btn-ghost parent-only" onclick="openAddModal('task')">+ 新增任务</button>
+      </div>
+      <div class="grid" id="taskList"></div>
+    </div>
 
-    <!-- 1. 宝贝信息与星星展示英雄卡片 -->
-    <section class="card-warm rounded-3xl p-5 sm:p-7 relative overflow-hidden">
-      <!-- 背景装饰云朵与星星 -->
-      <div class="absolute -right-6 -top-6 text-7xl opacity-15 pointer-events-none select-none">☁️</div>
-      <div class="absolute right-12 bottom-2 text-5xl opacity-15 pointer-events-none select-none">✨</div>
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">🎁 星星兑换商店</div>
+        <button class="btn btn-ghost parent-only" onclick="openAddModal('reward')">+ 新增奖励</button>
+      </div>
+      <div class="grid" id="rewardList"></div>
+    </div>
 
-      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-        <!-- 宝贝头像、名称与总星数 -->
-        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <button
-            onclick="openChildModal('edit')"
-            class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-amber-200 via-yellow-100 to-sky-100 border-4 border-white shadow-md flex items-center justify-center text-5xl hover:scale-105 transition cursor-pointer"
-            title="点击修改宝贝信息"
-          >
-            <span id="currentAvatar">🐼</span>
-          </button>
-
-          <div>
-            <div class="flex items-center justify-center sm:justify-start gap-2">
-              <h2 id="currentChildName" class="text-2xl sm:text-3xl font-extrabold text-stone-800">小星星宝贝</h2>
-              <button
-                id="editProfileBtn"
-                onclick="openChildModal('edit')"
-                class="parent-only p-1.5 rounded-xl bg-amber-100/80 hover:bg-amber-200 text-amber-700 text-xs font-bold transition"
-                title="编辑宝贝名字和头像"
-              >
-                ✏️ 修改
-              </button>
-            </div>
-            <p class="text-sm text-stone-500 mt-1" id="encouragementText">每积累 10 颗小星星，就能点亮一顶超级皇冠哦！</p>
-
-            <!-- 家长手动微调星星快捷按钮（仅家长模式可见） -->
-            <div class="parent-only flex items-center justify-center sm:justify-start gap-2 mt-3">
-              <button
-                onclick="changeStars(1, '家长特别表扬', event)"
-                class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-95 transition"
-              >
-                +1⭐ 奖励
-              </button>
-              <button
-                onclick="changeStars(-1, '星星小调整', event)"
-                class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold active:scale-95 transition"
-              >
-                -1⭐ 扣除
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 醒目大数字展示 -->
-        <div class="bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-400 text-white rounded-3xl px-7 py-4 shadow-lg border-2 border-amber-200 text-center min-w-[170px]">
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-50">当前拥有星星</div>
-          <div class="flex items-center justify-center gap-2 mt-1">
-            <span class="text-4xl sm:text-5xl font-black tracking-tight drop-shadow" id="totalStarsDisplay">0</span>
-            <span class="text-3xl sm:text-4xl star-glow">⭐</span>
-          </div>
-          <div class="text-xs font-semibold text-amber-100 mt-1" id="crownSummaryText">0 顶皇冠 + 0 颗星</div>
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">📜 最近星星记录</div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost parent-only" onclick="openBackupModal()">备份/恢复</button>
+          <button class="btn btn-ghost parent-only" onclick="clearLogs()">清空记录</button>
         </div>
       </div>
-
-      <!-- 视觉化皇冠与闪烁星星墙 -->
-      <div class="mt-6 bg-amber-50/70 rounded-2xl p-4 border border-amber-200/70">
-        <div class="flex items-center justify-between text-xs font-bold text-amber-800 mb-2.5">
-          <span>👑 荣誉皇冠墙（10⭐ = 1👑）</span>
-          <span id="nextCrownTip">再集 10 颗星解锁第 1 顶皇冠！</span>
-        </div>
-
-        <!-- 进度条 -->
-        <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-amber-200 p-0.5 mb-3">
-          <div
-            id="crownProgressBar"
-            class="h-full bg-gradient-to-r from-amber-300 via-yellow-400 to-orange-400 rounded-full transition-all duration-500"
-            style="width: 0%"
-          ></div>
-        </div>
-
-        <!-- 皇冠 + 零散星星图标展示容器 -->
-        <div id="starVisualWall" class="flex flex-wrap items-center gap-2 min-h-[44px]">
-          <!-- JS 动态渲染皇冠和星星 -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 快捷加星任务区 -->
-    <section class="card-warm rounded-3xl p-5 sm:p-6">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🎯</span>
-          <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-stone-800">每日好习惯打卡</h3>
-            <p class="text-xs text-stone-500" id="taskModeHint">完成好习惯，点一点马上领星星！</p>
-          </div>
-        </div>
-        <button
-          onclick="openTaskModal()"
-          class="parent-only px-3.5 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold shadow-sm active:scale-95 transition flex items-center gap-1"
-        >
-          <span>＋</span> 新增任务
-        </button>
-      </div>
-
-      <!-- 任务卡片网格 -->
-      <div id="tasksGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <!-- JS 动态渲染任务卡片 -->
-      </div>
-    </section>
-
-    <!-- 3. 奖励兑换商店 -->
-    <section class="card-warm rounded-3xl p-5 sm:p-6">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🎁</span>
-          <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-stone-800">星星兑换小商店</h3>
-            <p class="text-xs text-stone-500">攒够星星就可以兑换喜欢的小心愿啦！</p>
-          </div>
-        </div>
-        <button
-          onclick="openRewardModal()"
-          class="parent-only px-3.5 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm active:scale-95 transition flex items-center gap-1"
-        >
-          <span>＋</span> 新增奖励
-        </button>
-      </div>
-
-      <!-- 奖励卡片网格 -->
-      <div id="rewardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        <!-- JS 动态渲染奖励卡片 -->
-      </div>
-    </section>
-
-    <!-- 4. 星星明细账单 -->
-    <section class="card-warm rounded-3xl p-5 sm:p-6">
-      <div class="flex items-center justify-between gap-2 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">📜</span>
-          <div>
-            <h3 class="text-lg sm:text-xl font-extrabold text-stone-800">星星成长账单</h3>
-            <p class="text-xs text-stone-500">记录每一次进步与快乐兑换</p>
-          </div>
-        </div>
-        <button
-          onclick="confirmClearHistory()"
-          class="parent-only px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-rose-100 text-stone-600 hover:text-rose-600 text-xs font-bold transition"
-        >
-          🗑️ 清空记录
-        </button>
-      </div>
-
-      <div id="historyList" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-        <!-- JS 动态渲染历史记录 -->
-      </div>
-    </section>
-
-  </main>
-
-  <!-- 全局轻提示 Toast 容器 -->
-  <div id="toastBox" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
-    <div id="toastContent" class="bg-stone-800/95 text-white px-5 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2">
+      <div id="logList"></div>
     </div>
   </div>
 
-  <!-- 通用自定义弹窗遮罩层 -->
-  <div id="modalBackdrop" class="fixed inset-0 z-40 bg-stone-900/45 backdrop-blur-xs hidden items-center justify-center p-4">
-    <div id="modalCard" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-100 transform transition-all">
-      <!-- 动态弹窗内容 -->
-      <div id="modalBody"></div>
+  <div id="modalMask" class="modal-mask hidden">
+    <div class="modal">
+      <div id="modalTitle" style="font-weight:800;font-size:16px;">新增项目</div>
+      <input id="modalInputName" type="text" placeholder="输入名称（例如：按时刷牙）" />
+      <input id="modalInputNum" type="number" min="1" max="50" value="1" placeholder="星星数量" />
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmModal()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="backupMask" class="modal-mask hidden">
+    <div class="modal">
+      <div style="font-weight:800;font-size:16px;">📋 文本备份与恢复</div>
+      <div style="font-size:12px;color:#666;margin-top:4px;">可复制下方文本发微信备份，或粘贴之前的备份文本点「覆盖恢复」。</div>
+      <textarea id="backupText" rows="6"></textarea>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="document.getElementById('backupMask').classList.add('hidden')">关闭</button>
+        <button class="btn btn-accent" onclick="copyBackup()">一键复制</button>
+        <button class="btn btn-primary" onclick="restoreBackup()">覆盖恢复</button>
+      </div>
     </div>
   </div>
 
   <script>
-    /**
-     * ============================================================================
-     * 1. 默认数据与状态管理 (localStorage 持久化)
-     * ============================================================================
-     */
-    const STORAGE_KEY = 'kids_star_reward_tracker_v2';
+    const STORAGE_KEY = 'kids_star_tracker_sync_v2';
+    const CODE_KEY = 'kids_star_family_code_v2';
+    // 免费公共键值存储端点（无需注册，按家庭暗号隔离 key）
+    const CLOUD_BASE = 'https://kvdb.io/A2x9P7mQ4vR8tL3nK6wZ1y';
 
-    const AVATAR_OPTIONS = ['🐼', '🐰', '🦁', '🐱', '🐶', '🦄', '🦖', ' astronaut' === '' ? '🚀' : '🐻', '🦊', '🐧', '🐸', '🐯'];
-
-    const DEFAULT_TASKS = [
-      { id: 't1', title: '按时吃饭不挑食', icon: '🍚', stars: 1 },
-      { id: 't2', title: '认真写作业阅读', icon: '📚', stars: 2 },
-      { id: 't3', title: '自己收拾玩具', icon: '🧸', stars: 1 },
-      { id: 't4', title: '按时刷牙早早睡', icon: '🌙', stars: 1 }
-    ];
-
-    const DEFAULT_REWARDS = [
-      { id: 'r1', title: '看20分钟动画片', icon: '📺', cost: 3 },
-      { id: 'r2', title: '选一本新绘本', icon: '📖', cost: 10 },
-      { id: 'r3', title: '周末去游乐场', icon: '🎡', cost: 20 }
-    ];
-
-    function createDefaultChild(name = '小星星宝贝', avatar = '🐼') {
-      return {
-        id: 'child_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name,
-        avatar,
-        stars: 3, // 初始赠送3颗鼓励星
-        history: [
-          {
-            id: 'h_init_' + Date.now(),
-            type: 'add',
-            title: '开启星星奖励本欢迎礼',
-            delta: 3,
-            time: formatNow()
-          }
-        ]
-      };
-    }
-
-    let appState = {
-      soundEnabled: true,
-      isChildMode: false, // false = 家长模式（可管理），true = 儿童模式（锁定管理与直接加星）
-      activeChildId: null,
-      children: [],
-      tasks: [],
-      rewards: []
+    const defaultState = {
+      updatedAt: Date.now(),
+      locked: false,
+      activeId: 'kid_1',
+      children: [
+        { id: 'kid_1', name: '大宝', stars: 3, logs: [] },
+        { id: 'kid_2', name: '二宝', stars: 1, logs: [] }
+      ],
+      tasks: [
+        { id: 't1', name: '按时独立吃饭', stars: 1 },
+        { id: 't2', name: '主动收拾玩具', stars: 1 },
+        { id: 't3', name: '认真完成作业/练琴', stars: 2 },
+        { id: 't4', name: '早睡早起不赖床', stars: 1 }
+      ],
+      rewards: [
+        { id: 'r1', name: '看动画片 20 分钟', cost: 5 },
+        { id: 'r2', name: '选一本新绘本', cost: 10 },
+        { id: 'r3', name: '周末去游乐场', cost: 20 }
+      ]
     };
 
-    function loadState() {
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultState;
+    let familyCode = localStorage.getItem(CODE_KEY) || '';
+    let modalMode = '';
+
+    document.getElementById('familyCodeInput').value = familyCode;
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById('syncStatus');
+      el.textContent = msg;
+      el.style.color = isErr ? '#dc2626' : '#1d4ed8';
+    }
+
+    function getCloudUrl(code) {
+      const safeKey = encodeURIComponent('star_' + code.trim().toLowerCase());
+      return `${CLOUD_BASE}/${safeKey}`;
+    }
+
+    async function pushCloud(silent = false) {
+      const code = document.getElementById('familyCodeInput').value.trim();
+      if (!code) {
+        if (!silent) setStatus('请先输入一个「家庭暗号」再同步。', true);
+        return;
+      }
+      familyCode = code;
+      localStorage.setItem(CODE_KEY, familyCode);
+      if (!silent) setStatus('正在上传到云端...');
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = { ...appState, ...parsed };
+        const res = await fetch(getCloudUrl(code), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const now = new Date();
+        const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+        setStatus(`✅ 已同步到云端（暗号：${code} · ${t}）`);
+      } catch (e) {
+        setStatus('⚠️ 本地已保存，但云端同步失败（请检查网络或稍后重试）。', true);
+      }
+    }
+
+    async function bindAndPull(isAuto = false) {
+      const code = document.getElementById('familyCodeInput').value.trim();
+      if (!code) {
+        if (!isAuto) setStatus('请先输入一个「家庭暗号」（例如：wang2026）。', true);
+        return;
+      }
+      familyCode = code;
+      localStorage.setItem(CODE_KEY, familyCode);
+      setStatus('正在从云端拉取最新星星数据...');
+      try {
+        const res = await fetch(getCloudUrl(code), { cache: 'no-store' });
+        if (res.status === 404) {
+          setStatus(`云端暂无暗号「${code}」的数据，已为你初始化并上传当前数据...`);
+          await pushCloud(true);
+          return;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloudData = await res.json();
+        if (cloudData && Array.isArray(cloudData.children)) {
+          state = cloudData;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          render();
+          setStatus(`✅ 已从云端拉取最新数据（暗号：${code}）`);
         }
       } catch (e) {
-        console.warn('读取本地存档失败，将使用默认设置', e);
+        setStatus('⚠️ 云端拉取失败，当前显示本地缓存数据。', true);
       }
-
-      if (!appState.children || appState.children.length === 0) {
-        const firstChild = createDefaultChild('小星星宝贝', '🐼');
-        appState.children = [firstChild];
-        appState.activeChildId = firstChild.id;
-      }
-      if (!appState.activeChildId || !appState.children.some(c => c.id === appState.activeChildId)) {
-        appState.activeChildId = appState.children[0].id;
-      }
-      if (!appState.tasks || appState.tasks.length === 0) {
-        appState.tasks = [...DEFAULT_TASKS];
-      }
-      if (!appState.rewards || appState.rewards.length === 0) {
-        appState.rewards = [...DEFAULT_REWARDS];
-      }
-      saveState();
     }
 
-    function saveState() {
+    function save(syncToCloud = true) {
+      state.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+      if (syncToCloud && document.getElementById('familyCodeInput').value.trim()) {
+        pushCloud(true);
+      }
+    }
+
+    function playTone(freq = 660) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        console.error('保存数据失败', e);
-      }
-    }
-
-    function getActiveChild() {
-      return appState.children.find(c => c.id === appState.activeChildId) || appState.children[0];
-    }
-
-    /**
-     * ============================================================================
-     * 2. Web Audio API 欢快音效合成器 (无需外部音频文件)
-     * ============================================================================
-     */
-    let audioCtx = null;
-
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
-      }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      return audioCtx;
-    }
-
-    // 清脆叮咚加星音效
-    function playStarSound() {
-      if (!appState.soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-      const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-      notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.065);
-
-        gain.gain.setValueAtTime(0.001, now + idx * 0.065);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.065 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.065 + 0.35);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.065);
-        osc.stop(now + idx * 0.065 + 0.36);
-      });
-    }
-
-    // 兑换成功欢快和弦音效
-    function playRewardSound() {
-      if (!appState.soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-      const notes = [587.33, 739.99, 880.00, 1174.66]; // D5, F#5, A5, D6
-      notes.forEach((freq, idx) => {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-
-        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.08 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.45);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now + idx * 0.08);
-        osc.stop(now + idx * 0.08 + 0.46);
-      });
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
     }
 
-    // 轻柔提示音
-    function playPopSound() {
-      if (!appState.soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(440, now);
-      osc.frequency.exponentialRampToValueAtTime(580, now + 0.09);
-
-      gain.gain.setValueAtTime(0.12, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.11);
+    function getActiveChild() {
+      return state.children.find(c => c.id === state.activeId) || state.children[0];
     }
 
-    function toggleSound() {
-      appState.soundEnabled = !appState.soundEnabled;
-      saveState();
-      renderHeaderControls();
-      if (appState.soundEnabled) {
-        playPopSound();
-        showToast('🔊 音效已开启');
-      } else {
-        showToast('🔇 音效已静音');
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 3. 视觉反馈：Toast 提示 & 飘升星星粒子动画
-     * ============================================================================
-     */
-    let toastTimer = null;
-    function showToast(msg) {
-      const box = document.getElementById('toastBox');
-      const content = document.getElementById('toastContent');
-      content.textContent = msg;
-      box.classList.remove('opacity-0', 'translate-y-4');
-      box.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        box.classList.add('opacity-0', 'translate-y-4');
-        box.classList.remove('opacity-100', 'translate-y-0');
-      }, 2200);
-    }
-
-    function spawnFloatingBadge(text, event, isPositive = true) {
-      const badge = document.createElement('div');
-      badge.className = `floating-badge text-xl sm:text-2xl ${isPositive ? 'text-amber-500' : 'text-sky-500'}`;
-      badge.textContent = text;
-
-      let x = window.innerWidth / 2;
-      let y = window.innerHeight / 3;
-      if (event && (event.clientX || (event.touches && event.touches[0]))) {
-        x = event.clientX || event.touches[0].clientX;
-        y = event.clientY || event.touches[0].clientY;
-      }
-
-      badge.style.left = `${x}px`;
-      badge.style.top = `${y - 10}px`;
-      document.body.appendChild(badge);
-      setTimeout(() => badge.remove(), 1000);
-    }
-
-    function formatNow() {
-      const d = new Date();
-      const month = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      const hour = String(d.getHours()).padStart(2, '0');
-      const min = String(d.getMinutes()).padStart(2, '0');
-      return `${month}-${day} ${hour}:${min}`;
-    }
-
-    /**
-     * ============================================================================
-     * 4. 核心业务逻辑：加星、扣星、兑换、档案切换
-     * ============================================================================
-     */
-    function changeStars(delta, reason, event) {
+    function changeStars(delta, reason) {
+      if (state.locked) return alert('当前处于儿童锁定模式，请先解锁家长模式。');
       const child = getActiveChild();
-      if (!child) return;
+      if (delta < 0 && child.stars + delta < 0) return alert('星星不够啦，继续加油攒星星吧！');
+      child.stars += delta;
+      const now = new Date();
+      const time = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      child.logs.unshift({ time, reason, delta });
+      child.logs = child.logs.slice(0, 30);
+      playTone(delta > 0 ? 780 : 420);
+      save(true);
+    }
 
-      if (delta < 0 && child.stars + delta < 0) {
-        showToast('⚠️ 星星数量不能小于 0 哦');
+    function toggleLock() {
+      if (!state.locked) {
+        state.locked = true;
+        save(false);
         return;
       }
-
-      child.stars = Math.max(0, child.stars + delta);
-      child.history.unshift({
-        id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        type: delta >= 0 ? 'add' : 'sub',
-        title: reason,
-        delta,
-        time: formatNow()
-      });
-
-      // 最多保留100条记录防膨胀
-      if (child.history.length > 100) {
-        child.history = child.history.slice(0, 100);
-      }
-
-      saveState();
-      renderAll();
-
-      if (delta > 0) {
-        playStarSound();
-        spawnFloatingBadge(`+${delta} ⭐`, event, true);
-        showToast(`🎉 太棒了！${child.name} 获得 ${delta} 颗小星星！`);
-      } else {
-        playPopSound();
-        spawnFloatingBadge(`${delta} ⭐`, event, false);
-        showToast(`已更新星星数量 (${delta}⭐)`);
+      const a = Math.floor(Math.random() * 20) + 12;
+      const b = Math.floor(Math.random() * 15) + 11;
+      const input = prompt(`家长解锁验证：${a} + ${b} 等于多少？`);
+      if (Number(input) === a + b) {
+        state.locked = false;
+        save(false);
+      } else if (input !== null) {
+        alert('答案不对哦，保持儿童锁定状态。');
       }
     }
 
-    function handleTaskClick(taskId, event) {
-      const task = appState.tasks.find(t => t.id === taskId);
-      if (!task) return;
-
-      // 儿童模式下提示需家长确认，防止小朋友自己狂点
-      if (appState.isChildMode) {
-        openModal(`
-          <div class="text-center">
-            <div class="text-5xl mb-3">${task.icon}</div>
-            <h4 class="text-xl font-extrabold text-stone-800">完成「${escapeHtml(task.title)}」了吗？</h4>
-            <p class="text-sm text-stone-500 mt-2">请爸爸妈妈确认后点击下方按钮领取 <span class="text-amber-600 font-bold">+${task.stars}⭐</span> 哦！</p>
-            <div class="mt-5 flex gap-3">
-              <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">再等等</button>
-              <button onclick="closeModal(); changeStars(${task.stars}, '${escapeJs(task.title)}');" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-white font-extrabold shadow-md">家长确认领取</button>
-            </div>
-          </div>
-        `);
-        return;
-      }
-
-      changeStars(task.stars, task.title, event);
-    }
-
-    function handleRedeemClick(rewardId, event) {
-      const reward = appState.rewards.find(r => r.id === rewardId);
-      const child = getActiveChild();
-      if (!reward || !child) return;
-
-      if (child.stars < reward.cost) {
-        const diff = reward.cost - child.stars;
-        showToast(`还差 ${diff} 颗星星就能兑换「${reward.title}」啦，继续加油！`);
-        return;
-      }
-
-      openModal(`
-        <div class="text-center">
-          <div class="text-5xl mb-3">${reward.icon}</div>
-          <h4 class="text-xl font-extrabold text-stone-800">确认兑换奖励吗？</h4>
-          <p class="text-sm text-stone-600 mt-2">
-            将消耗 <span class="text-amber-600 font-extrabold">${reward.cost} 颗星星</span> 兑换<br/>
-            <span class="text-base font-bold text-stone-800">「${escapeHtml(reward.title)}」</span>
-          </p>
-          <div class="mt-5 flex gap-3">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">先不换</button>
-            <button onclick="confirmRedeem('${reward.id}')" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-extrabold shadow-md">立即兑换 🎁</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function confirmRedeem(rewardId) {
-      const reward = appState.rewards.find(r => r.id === rewardId);
-      const child = getActiveChild();
-      closeModal();
-      if (!reward || !child || child.stars < reward.cost) return;
-
-      child.stars -= reward.cost;
-      child.history.unshift({
-        id: 'h_' + Date.now(),
-        type: 'redeem',
-        title: `兑换奖励：${reward.title}`,
-        delta: -reward.cost,
-        time: formatNow()
-      });
-
-      saveState();
-      renderAll();
-      playRewardSound();
-      spawnFloatingBadge(`-${reward.cost} ⭐ 🎁`, null, false);
-      showToast(`🎊 兑换成功！快去享受「${reward.title}」吧！`);
-    }
-
-    function switchChild(childId) {
-      if (appState.activeChildId === childId) return;
-      appState.activeChildId = childId;
-      saveState();
-      playPopSound();
-      renderAll();
-    }
-
-    /**
-     * ============================================================================
-     * 5. 家长密码锁（算术题防误触机制）
-     * ============================================================================
-     */
-    function handleModeToggle() {
-      // 如果当前是家长模式 -> 直接锁定为儿童模式
-      if (!appState.isChildMode) {
-        appState.isChildMode = true;
-        saveState();
-        renderAll();
-        playPopSound();
-        showToast('🔒 已切换到儿童模式（管理按钮已隐藏）');
-        return;
-      }
-
-      // 如果当前是儿童模式 -> 弹出两位数加减法算术题解锁
-      const num1 = Math.floor(Math.random() * 40) + 15; // 15 ~ 54
-      const num2 = Math.floor(Math.random() * 35) + 12; // 12 ~ 46
-      const isPlus = Math.random() > 0.4;
-      const answer = isPlus ? num1 + num2 : num1 - num2;
-      const expression = isPlus ? `${num1} + ${num2} = ?` : `${num1} - ${num2} = ?`;
-
-      openModal(`
-        <div>
-          <div class="flex items-center gap-2 mb-2">
-            <span class="text-2xl">🔐</span>
-            <h4 class="text-lg font-extrabold text-stone-800">家长身份验证</h4>
-          </div>
-          <p class="text-xs text-stone-500 mb-4">请解答下面这道算术题，即可解锁「家长管理模式」：</p>
-          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl py-4 text-center mb-4">
-            <span class="text-2xl font-black text-amber-700 tracking-wider">${expression}</span>
-          </div>
-          <input
-            id="mathAnswerInput"
-            type="number"
-            inputmode="numeric"
-            placeholder="请输入答案"
-            class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-sky-400 focus:outline-none text-center text-lg font-bold"
-            onkeydown="if(event.key==='Enter') verifyParentMath(${answer})"
-          />
-          <p id="mathErrorMsg" class="text-xs text-rose-500 font-bold mt-2 hidden text-center">答案不对哦，请再算一次~</p>
-          <div class="mt-5 flex gap-3">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">取消</button>
-            <button onclick="verifyParentMath(${answer})" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">确认解锁</button>
-          </div>
-        </div>
-      `);
-
-      setTimeout(() => {
-        const inp = document.getElementById('mathAnswerInput');
-        if (inp) inp.focus();
-      }, 100);
-    }
-
-    function verifyParentMath(expected) {
-      const inp = document.getElementById('mathAnswerInput');
-      const err = document.getElementById('mathErrorMsg');
-      if (!inp) return;
-
-      if (Number(inp.value) === expected) {
-        appState.isChildMode = false;
-        saveState();
-        closeModal();
-        renderAll();
-        playPopSound();
-        showToast('🔓 验证通过，已进入家长模式');
-      } else {
-        err.classList.remove('hidden');
-        inp.value = '';
-        inp.focus();
-      }
-    }
-
-    /**
-     * ============================================================================
-     * 6. 弹窗管理：宝贝档案、新增/编辑任务、新增奖励、清空账单
-     * ============================================================================
-     */
-    function openModal(html) {
-      const backdrop = document.getElementById('modalBackdrop');
-      const body = document.getElementById('modalBody');
-      body.innerHTML = html;
-      backdrop.classList.remove('hidden');
-      backdrop.classList.add('flex');
+    function openAddModal(mode) {
+      modalMode = mode;
+      document.getElementById('modalInputName').value = '';
+      document.getElementById('modalInputNum').value = mode === 'reward' ? 5 : 1;
+      document.getElementById('modalInputNum').classList.remove('hidden');
+      document.getElementById('modalTitle').textContent =
+        mode === 'task' ? '新增得星任务' : mode === 'reward' ? '新增兑换奖励' : '新增小朋友档案';
+      if (mode === 'child') document.getElementById('modalInputNum').classList.add('hidden');
+      document.getElementById('modalMask').classList.remove('hidden');
     }
 
     function closeModal() {
-      const backdrop = document.getElementById('modalBackdrop');
-      backdrop.classList.add('hidden');
-      backdrop.classList.remove('flex');
+      document.getElementById('modalMask').classList.add('hidden');
     }
 
-    // 点击遮罩层外部关闭
-    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'modalBackdrop') closeModal();
-    });
-
-    // 宝贝档案新增/编辑弹窗
-    let selectedModalAvatar = '🐼';
-    function openChildModal(mode = 'edit') {
-      if (appState.isChildMode) {
-        showToast('🔒 儿童模式下请先解锁家长模式');
-        return;
+    function confirmModal() {
+      const name = document.getElementById('modalInputName').value.trim();
+      const num = Math.max(1, Number(document.getElementById('modalInputNum').value) || 1);
+      if (!name) return alert('请输入名称');
+      if (modalMode === 'task') {
+        state.tasks.push({ id: 't' + Date.now(), name, stars: num });
+      } else if (modalMode === 'reward') {
+        state.rewards.push({ id: 'r' + Date.now(), name, cost: num });
+      } else if (modalMode === 'child') {
+        const id = 'kid_' + Date.now();
+        state.children.push({ id, name, stars: 0, logs: [] });
+        state.activeId = id;
       }
-      const child = getActiveChild();
-      const isEdit = mode === 'edit';
-      selectedModalAvatar = isEdit ? child.avatar : '🐰';
-      const initName = isEdit ? child.name : '';
-
-      const avatarButtons = AVATAR_OPTIONS.map(av => `
-        <button
-          type="button"
-          onclick="selectModalAvatar('${av}', this)"
-          class="avatar-choice w-11 h-11 rounded-2xl text-2xl flex items-center justify-center border-2 transition ${av === selectedModalAvatar ? 'border-amber-400 bg-amber-100 scale-110' : 'border-stone-100 bg-stone-50 hover:bg-amber-50'}"
-        >${av}</button>
-      `).join('');
-
-      const deleteBtnHtml = (isEdit && appState.children.length > 1) ? `
-        <button type="button" onclick="deleteCurrentChild()" class="w-full mt-3 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
-          删除当前宝贝档案
-        </button>
-      ` : '';
-
-      openModal(`
-        <div>
-          <h4 class="text-lg font-extrabold text-stone-800 mb-4">${isEdit ? '✏️ 修改宝贝信息' : '👶 添加新宝贝档案'}</h4>
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">宝贝昵称</label>
-          <input
-            id="childNameInput"
-            type="text"
-            maxlength="12"
-            value="${escapeHtml(initName)}"
-            placeholder="例如：乐乐、果果"
-            class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-amber-400 focus:outline-none font-bold text-stone-800 mb-4"
-          />
-          <label class="block text-xs font-bold text-stone-500 mb-2">选择可爱头像</label>
-          <div class="grid grid-cols-6 gap-2 mb-5">
-            ${avatarButtons}
-          </div>
-          <div class="flex gap-3">
-            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">取消</button>
-            <button type="button" onclick="saveChildModal('${mode}')" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-sm">保存</button>
-          </div>
-          ${deleteBtnHtml}
-        </div>
-      `);
-    }
-
-    function selectModalAvatar(av, btnEl) {
-      selectedModalAvatar = av;
-      document.querySelectorAll('.avatar-choice').forEach(b => {
-        b.classList.remove('border-amber-400', 'bg-amber-100', 'scale-110');
-        b.classList.add('border-stone-100', 'bg-stone-50');
-      });
-      btnEl.classList.remove('border-stone-100', 'bg-stone-50');
-      btnEl.classList.add('border-amber-400', 'bg-amber-100', 'scale-110');
-    }
-
-    function saveChildModal(mode) {
-      const nameInput = document.getElementById('childNameInput');
-      const name = (nameInput ? nameInput.value.trim() : '') || '小星星宝贝';
-
-      if (mode === 'edit') {
-        const child = getActiveChild();
-        child.name = name;
-        child.avatar = selectedModalAvatar;
-        showToast('✅ 宝贝信息已更新');
-      } else {
-        const newChild = createDefaultChild(name, selectedModalAvatar);
-        appState.children.push(newChild);
-        appState.activeChildId = newChild.id;
-        showToast(`🎉 已添加宝贝「${name}」`);
-      }
-
-      saveState();
       closeModal();
-      renderAll();
+      save(true);
     }
 
-    function deleteCurrentChild() {
-      if (appState.children.length <= 1) return;
-      const current = getActiveChild();
-      appState.children = appState.children.filter(c => c.id !== current.id);
-      appState.activeChildId = appState.children[0].id;
-      saveState();
-      closeModal();
-      renderAll();
-      showToast(`已移除「${current.name}」的档案`);
+    function removeItem(type, id) {
+      if (type === 'task') state.tasks = state.tasks.filter(t => t.id !== id);
+      if (type === 'reward') state.rewards = state.rewards.filter(r => r.id !== id);
+      save(true);
     }
 
-    // 新增/编辑任务弹窗
-    const TASK_ICONS = ['🍚', '📚', '🧸', '🌙', '🏃', '🎨', '🎹', '🧹', '🦷', '🥕', '👏', '⭐'];
-    let selectedTaskIcon = '⭐';
-
-    function openTaskModal(taskId = null) {
-      const existing = taskId ? appState.tasks.find(t => t.id === taskId) : null;
-      selectedTaskIcon = existing ? existing.icon : '⭐';
-      const titleVal = existing ? existing.title : '';
-      const starsVal = existing ? existing.stars : 1;
-
-      const iconGrid = TASK_ICONS.map(ic => `
-        <button
-          type="button"
-          onclick="selectTaskIcon('${ic}', this)"
-          class="task-icon-choice w-10 h-10 rounded-xl text-xl flex items-center justify-center border-2 transition ${ic === selectedTaskIcon ? 'border-sky-400 bg-sky-100 scale-110' : 'border-stone-100 bg-stone-50'}"
-        >${ic}</button>
-      `).join('');
-
-      openModal(`
-        <div>
-          <h4 class="text-lg font-extrabold text-stone-800 mb-4">${existing ? '✏️ 编辑加星任务' : '🎯 新增自定义任务'}</h4>
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">任务名称</label>
-          <input
-            id="taskTitleInput"
-            type="text"
-            maxlength="16"
-            value="${escapeHtml(titleVal)}"
-            placeholder="例如：主动分享玩具"
-            class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-sky-400 focus:outline-none font-bold text-stone-800 mb-3"
-          />
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">奖励星星数量 (1 ~ 10 颗)</label>
-          <input
-            id="taskStarsInput"
-            type="number"
-            min="1"
-            max="10"
-            value="${starsVal}"
-            class="w-full px-4 py-2.5 rounded-2xl border-2 border-stone-200 focus:border-sky-400 focus:outline-none font-bold text-stone-800 mb-3"
-          />
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">选择图标</label>
-          <div class="grid grid-cols-6 gap-2 mb-5">${iconGrid}</div>
-          <div class="flex gap-3">
-            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">取消</button>
-            <button type="button" onclick="saveTaskModal('${taskId || ''}')" class="flex-1 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold shadow-sm">保存任务</button>
-          </div>
-        </div>
-      `);
+    function clearLogs() {
+      if (!confirm('确定清空当前宝贝的记录吗？（星星总数不会清零）')) return;
+      getActiveChild().logs = [];
+      save(true);
     }
 
-    function selectTaskIcon(ic, btn) {
-      selectedTaskIcon = ic;
-      document.querySelectorAll('.task-icon-choice').forEach(b => {
-        b.classList.remove('border-sky-400', 'bg-sky-100', 'scale-110');
-        b.classList.add('border-stone-100', 'bg-stone-50');
-      });
-      btn.classList.remove('border-stone-100', 'bg-stone-50');
-      btn.classList.add('border-sky-400', 'bg-sky-100', 'scale-110');
+    function openBackupModal() {
+      document.getElementById('backupText').value = JSON.stringify(state);
+      document.getElementById('backupMask').classList.remove('hidden');
     }
 
-    function saveTaskModal(taskId) {
-      const title = document.getElementById('taskTitleInput').value.trim();
-      let stars = parseInt(document.getElementById('taskStarsInput').value, 10);
-      if (!title) {
-        showToast('请输入任务名称哦');
-        return;
+    function copyBackup() {
+      const el = document.getElementById('backupText');
+      el.select();
+      navigator.clipboard?.writeText(el.value);
+      alert('已复制备份文本！');
+    }
+
+    function restoreBackup() {
+      try {
+        const parsed = JSON.parse(document.getElementById('backupText').value.trim());
+        if (!parsed || !Array.isArray(parsed.children)) throw new Error();
+        state = parsed;
+        document.getElementById('backupMask').classList.add('hidden');
+        save(true);
+        alert('恢复成功！');
+      } catch (e) {
+        alert('备份文本格式不正确，请检查是否完整复制。');
       }
-      if (isNaN(stars) || stars < 1) stars = 1;
-      if (stars > 10) stars = 10;
-
-      if (taskId) {
-        const idx = appState.tasks.findIndex(t => t.id === taskId);
-        if (idx !== -1) {
-          appState.tasks[idx] = { ...appState.tasks[idx], title, stars, icon: selectedTaskIcon };
-        }
-        showToast('✅ 任务已更新');
-      } else {
-        appState.tasks.push({
-          id: 't_' + Date.now(),
-          title,
-          stars,
-          icon: selectedTaskIcon
-        });
-        showToast('✅ 已添加新任务');
-      }
-
-      saveState();
-      closeModal();
-      renderTasks();
     }
 
-    function deleteTask(taskId, event) {
-      event.stopPropagation();
-      appState.tasks = appState.tasks.filter(t => t.id !== taskId);
-      saveState();
-      renderTasks();
-      showToast('🗑️ 已删除该任务');
-    }
+    function render() {
+      const lockBtn = document.getElementById('lockToggle');
+      lockBtn.textContent = state.locked ? '🔒 儿童模式（点此家长解锁）' : '🔓 家长模式（点此锁定）';
+      lockBtn.classList.toggle('locked', state.locked);
 
-    // 新增奖励弹窗
-    const REWARD_ICONS = ['📺', '📖', '🎡', '🍦', '🧩', '🚲', '🎬', '🏕️', '🍰', '🎁', '🎮', '👑'];
-    let selectedRewardIcon = '🎁';
-
-    function openRewardModal() {
-      selectedRewardIcon = '🎁';
-      const iconGrid = REWARD_ICONS.map(ic => `
-        <button
-          type="button"
-          onclick="selectRewardIcon('${ic}', this)"
-          class="reward-icon-choice w-10 h-10 rounded-xl text-xl flex items-center justify-center border-2 transition ${ic === selectedRewardIcon ? 'border-amber-400 bg-amber-100 scale-110' : 'border-stone-100 bg-stone-50'}"
-        >${ic}</button>
-      `).join('');
-
-      openModal(`
-        <div>
-          <h4 class="text-lg font-extrabold text-stone-800 mb-4">🎁 新增兑换奖励</h4>
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">奖励内容</label>
-          <input
-            id="rewardTitleInput"
-            type="text"
-            maxlength="16"
-            placeholder="例如：吃一支小冰淇淋"
-            class="w-full px-4 py-3 rounded-2xl border-2 border-stone-200 focus:border-amber-400 focus:outline-none font-bold text-stone-800 mb-3"
-          />
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">需要消耗星星数 (1 ~ 100 颗)</label>
-          <input
-            id="rewardCostInput"
-            type="number"
-            min="1"
-            max="100"
-            value="5"
-            class="w-full px-4 py-2.5 rounded-2xl border-2 border-stone-200 focus:border-amber-400 focus:outline-none font-bold text-stone-800 mb-3"
-          />
-          <label class="block text-xs font-bold text-stone-500 mb-1.5">选择图标</label>
-          <div class="grid grid-cols-6 gap-2 mb-5">${iconGrid}</div>
-          <div class="flex gap-3">
-            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">取消</button>
-            <button type="button" onclick="saveRewardModal()" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-sm">添加奖励</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function selectRewardIcon(ic, btn) {
-      selectedRewardIcon = ic;
-      document.querySelectorAll('.reward-icon-choice').forEach(b => {
-        b.classList.remove('border-amber-400', 'bg-amber-100', 'scale-110');
-        b.classList.add('border-stone-100', 'bg-stone-50');
-      });
-      btn.classList.remove('border-stone-100', 'bg-stone-50');
-      btn.classList.add('border-amber-400', 'bg-amber-100', 'scale-110');
-    }
-
-    function saveRewardModal() {
-      const title = document.getElementById('rewardTitleInput').value.trim();
-      let cost = parseInt(document.getElementById('rewardCostInput').value, 10);
-      if (!title) {
-        showToast('请输入奖励名称哦');
-        return;
-      }
-      if (isNaN(cost) || cost < 1) cost = 1;
-      if (cost > 100) cost = 100;
-
-      appState.rewards.push({
-        id: 'r_' + Date.now(),
-        title,
-        cost,
-        icon: selectedRewardIcon
-      });
-
-      saveState();
-      closeModal();
-      renderRewards();
-      showToast('✅ 新奖励已上架商店');
-    }
-
-    function deleteReward(rewardId, event) {
-      event.stopPropagation();
-      appState.rewards = appState.rewards.filter(r => r.id !== rewardId);
-      saveState();
-      renderRewards();
-      showToast('🗑️ 已删除该奖励');
-    }
-
-    function confirmClearHistory() {
-      const child = getActiveChild();
-      openModal(`
-        <div class="text-center">
-          <div class="text-4xl mb-2">🧹</div>
-          <h4 class="text-lg font-extrabold text-stone-800">清空「${escapeHtml(child.name)}」的账单记录？</h4>
-          <p class="text-xs text-stone-500 mt-2">清空明细记录不会影响当前已拥有的 <span class="font-bold text-amber-600">${child.stars} 颗星星</span>。</p>
-          <div class="mt-5 flex gap-3">
-            <button onclick="closeModal()" class="flex-1 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">取消</button>
-            <button onclick="clearHistoryNow()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold">确认清空</button>
-          </div>
-        </div>
-      `);
-    }
-
-    function clearHistoryNow() {
-      const child = getActiveChild();
-      child.history = [];
-      saveState();
-      closeModal();
-      renderHistory();
-      showToast('🧹 账单记录已清空');
-    }
-
-    /**
-     * ============================================================================
-     * 7. 页面渲染引擎
-     * ============================================================================
-     */
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function escapeJs(str) {
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
-
-    function renderHeaderControls() {
-      // 音效按钮
-      document.getElementById('soundIcon').textContent = appState.soundEnabled ? '🔊' : '🔇';
-      document.getElementById('soundLabel').textContent = appState.soundEnabled ? '音效开' : '静音';
-
-      // 模式按钮
-      const modeBtn = document.getElementById('modeToggleBtn');
-      const modeIcon = document.getElementById('modeIcon');
-      const modeLabel = document.getElementById('modeLabel');
-
-      if (appState.isChildMode) {
-        modeBtn.className = 'px-3.5 py-2.5 rounded-2xl font-bold text-sm transition active:scale-95 flex items-center gap-1.5 shadow-sm border bg-amber-100 text-amber-800 border-amber-300';
-        modeIcon.textContent = '🔒';
-        modeLabel.textContent = '儿童模式';
-      } else {
-        modeBtn.className = 'px-3.5 py-2.5 rounded-2xl font-bold text-sm transition active:scale-95 flex items-center gap-1.5 shadow-sm border bg-emerald-50 text-emerald-700 border-emerald-200';
-        modeIcon.textContent = '🔓';
-        modeLabel.textContent = '家长模式';
-      }
-
-      // 切换所有 parent-only 元素的显隐
       document.querySelectorAll('.parent-only').forEach(el => {
-        if (appState.isChildMode) {
-          el.classList.add('hidden');
-        } else {
-          el.classList.remove('hidden');
-        }
+        el.classList.toggle('hidden', state.locked);
       });
 
-      // 多宝贝切换栏
-      const switcher = document.getElementById('childSwitcherBar');
-      const pills = appState.children.map(c => {
-        const active = c.id === appState.activeChildId;
-        return `
-          <button
-            onclick="switchChild('${c.id}')"
-            class="px-2.5 py-0.5 rounded-full text-xs font-bold transition flex items-center gap-1 ${
-              active
-                ? 'bg-amber-400 text-white shadow-xs'
-                : 'bg-amber-50 hover:bg-amber-100 text-amber-800'
-            }"
-          >
-            <span>${c.avatar}</span>
-            <span>${escapeHtml(c.name)}</span>
-          </button>
-        `;
-      }).join('');
+      const tabs = document.getElementById('profileTabs');
+      tabs.innerHTML = state.children.map(c =>
+        `<button class="profile-tab ${c.id === state.activeId ? 'active' : ''}" onclick="state.activeId='${c.id}';save(false);">${c.name}</button>`
+      ).join('') + (state.locked ? '' : `<button class="profile-tab" onclick="openAddModal('child')">+ 添加宝贝</button>`);
 
-      const addBtn = !appState.isChildMode
-        ? `<button onclick="openChildModal('add')" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 hover:bg-sky-200 text-sky-700 transition" title="添加新宝贝">+ 宝贝</button>`
-        : '';
-
-      switcher.innerHTML = pills + addBtn;
-    }
-
-    function renderHeroStarWall() {
       const child = getActiveChild();
-      document.getElementById('currentAvatar').textContent = child.avatar;
-      document.getElementById('currentChildName').textContent = child.name;
-      document.getElementById('totalStarsDisplay').textContent = child.stars;
+      document.getElementById('currentChildName').textContent = `${child.name}的荣誉墙`;
+      document.getElementById('starTotal').textContent = `${child.stars} ⭐`;
 
       const crowns = Math.floor(child.stars / 10);
-      const remainder = child.stars % 10;
+      const remStars = child.stars % 10;
+      const wall = document.getElementById('starWall');
+      wall.innerHTML = child.stars === 0
+        ? '<span style="font-size:14px;color:#856404;">还没有星星，完成下面任务赢取第一颗星吧！</span>'
+        : '👑'.repeat(crowns) + '⭐'.repeat(remStars);
 
-      document.getElementById('crownSummaryText').textContent = `${crowns} 顶皇冠 + ${remainder} 颗星`;
-      document.getElementById('nextCrownTip').textContent = `再集 ${10 - remainder} 颗星解锁第 ${crowns + 1} 顶皇冠！`;
-      document.getElementById('crownProgressBar').style.width = `${remainder * 10}%`;
-
-      const wall = document.getElementById('starVisualWall');
-      if (child.stars === 0) {
-        wall.innerHTML = `<span class="text-sm text-amber-700/70 font-semibold py-1">还没有小星星哦，快去完成下面的好习惯任务吧！✨</span>`;
-        return;
-      }
-
-      let html = '';
-      // 渲染皇冠（最多展示12顶防过多，超出用数字汇总）
-      const displayCrowns = Math.min(crowns, 12);
-      for (let i = 0; i < displayCrowns; i++) {
-        html += `<span class="text-2xl sm:text-3xl animate-star-pop select-none" title="10颗星合成的超级皇冠">👑</span>`;
-      }
-      if (crowns > 12) {
-        html += `<span class="px-2 py-0.5 rounded-xl bg-amber-200 text-amber-900 text-xs font-extrabold">×${crowns}</span>`;
-      }
-
-      if (crowns > 0 && remainder > 0) {
-        html += `<span class="mx-1 text-amber-300 font-bold">|</span>`;
-      }
-
-      // 渲染当前这一轮的 1~9 颗闪烁小星星
-      for (let j = 0; j < remainder; j++) {
-        html += `<span class="text-2xl sm:text-3xl animate-star-pop star-glow select-none">⭐</span>`;
-      }
-
-      wall.innerHTML = html;
-    }
-
-    function renderTasks() {
-      const grid = document.getElementById('tasksGrid');
-      const hint = document.getElementById('taskModeHint');
-      hint.textContent = appState.isChildMode
-        ? '儿童模式已锁定：点击任务需爸爸妈妈确认领取星星'
-        : '完成好习惯，点一点马上领星星！';
-
-      if (appState.tasks.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-stone-400 text-sm">暂无任务，请家长点击右上角“新增任务”添加~</div>`;
-        return;
-      }
-
-      grid.innerHTML = appState.tasks.map(task => `
-        <div
-          onclick="handleTaskClick('${task.id}', event)"
-          class="group relative bg-gradient-to-br from-white to-sky-50/70 hover:to-amber-50 border-2 border-sky-100 hover:border-amber-300 rounded-2xl p-4 cursor-pointer transition-all duration-200 active:scale-95 shadow-xs hover:shadow-md flex flex-col justify-between"
-        >
-          <!-- 家长模式编辑/删除小按钮 -->
-          ${!appState.isChildMode ? `
-            <div class="absolute top-2 right-2 flex items-center gap-1 opacity-80 group-hover:opacity-100">
-              <button
-                onclick="event.stopPropagation(); openTaskModal('${task.id}')"
-                class="w-7 h-7 rounded-lg bg-white/90 hover:bg-sky-100 text-sky-600 text-xs flex items-center justify-center shadow-xs"
-                title="编辑任务"
-              >✏️</button>
-              <button
-                onclick="deleteTask('${task.id}', event)"
-                class="w-7 h-7 rounded-lg bg-white/90 hover:bg-rose-100 text-rose-500 text-xs flex items-center justify-center shadow-xs"
-                title="删除任务"
-              >✕</button>
-            </div>
-          ` : ''}
-
-          <div class="flex items-center gap-3 pr-10">
-            <div class="w-12 h-12 rounded-2xl bg-amber-100/80 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
-              ${task.icon}
-            </div>
-            <div class="font-extrabold text-stone-800 text-base leading-snug">
-              ${escapeHtml(task.title)}
-            </div>
+      document.getElementById('taskList').innerHTML = state.tasks.map(t => `
+        <div class="item-card">
+          <div class="item-top">
+            <div class="item-name">${t.name}</div>
+            ${state.locked ? '' : `<button class="del-btn" onclick="removeItem('task','${t.id}')">×</button>`}
           </div>
-
-          <div class="mt-3 pt-2.5 border-t border-sky-100/80 flex items-center justify-between">
-            <span class="text-xs font-bold text-sky-600 group-hover:text-amber-600 transition">点击打卡</span>
-            <span class="px-3 py-1 rounded-full bg-amber-400 text-white font-black text-sm shadow-xs">
-              +${task.stars} ⭐
-            </span>
-          </div>
+          <button class="btn btn-primary" ${state.locked ? 'disabled' : ''} onclick="changeStars(${t.stars}, '${t.name}')">+${t.stars} ⭐</button>
         </div>
       `).join('');
-    }
 
-    function renderRewards() {
-      const grid = document.getElementById('rewardsGrid');
-      const child = getActiveChild();
-
-      if (appState.rewards.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-stone-400 text-sm">商店空空如也，家长可以点击右上角“新增奖励”上架心愿奖品哦！</div>`;
-        return;
-      }
-
-      grid.innerHTML = appState.rewards.map(reward => {
-        const canAfford = child.stars >= reward.cost;
-        return `
-          <div
-            onclick="handleRedeemClick('${reward.id}', event)"
-            class="relative rounded-2xl p-4 border-2 transition-all duration-200 flex items-center justify-between gap-3 ${
-              canAfford
-                ? 'bg-gradient-to-r from-amber-50/90 to-orange-50/70 border-amber-300 hover:shadow-md cursor-pointer active:scale-95'
-                : 'bg-stone-50/80 border-stone-200/80 opacity-75 cursor-pointer'
-            }"
-          >
-            ${!appState.isChildMode ? `
-              <button
-                onclick="deleteReward('${reward.id}', event)"
-                class="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white border border-stone-200 hover:bg-rose-100 text-rose-500 text-xs font-bold flex items-center justify-center shadow-sm"
-                title="删除奖励"
-              >✕</button>
-            ` : ''}
-
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-12 h-12 rounded-2xl bg-white shadow-xs flex items-center justify-center text-2xl shrink-0">
-                ${reward.icon}
-              </div>
-              <div class="min-w-0">
-                <div class="font-extrabold text-stone-800 text-base truncate">${escapeHtml(reward.title)}</div>
-                <div class="text-xs font-bold mt-0.5 ${canAfford ? 'text-emerald-600' : 'text-stone-400'}">
-                  ${canAfford ? '✨ 星星足够，可兑换！' : `还差 ${reward.cost - child.stars} 颗星`}
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              class="shrink-0 px-3.5 py-2 rounded-2xl font-extrabold text-sm transition ${
-                canAfford
-                  ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-sm'
-                  : 'bg-stone-200 text-stone-500'
-              }"
-            >
-              -${reward.cost} ⭐
-            </button>
+      document.getElementById('rewardList').innerHTML = state.rewards.map(r => `
+        <div class="item-card">
+          <div class="item-top">
+            <div class="item-name">${r.name}</div>
+            ${state.locked ? '' : `<button class="del-btn" onclick="removeItem('reward','${r.id}')">×</button>`}
           </div>
-        `;
-      }).join('');
-    }
+          <button class="btn btn-accent" ${state.locked ? 'disabled' : ''} onclick="changeStars(-${r.cost}, '兑换：${r.name}')">兑换 (-${r.cost} ⭐)</button>
+        </div>
+      `).join('');
 
-    function renderHistory() {
-      const list = document.getElementById('historyList');
-      const child = getActiveChild();
-
-      if (!child.history || child.history.length === 0) {
-        list.innerHTML = `<div class="text-center py-8 text-stone-400 text-sm">还没有星星记录，快去打卡赚取第一颗星星吧！🌟</div>`;
-        return;
-      }
-
-      list.innerHTML = child.history.map(item => {
-        const isPositive = item.delta > 0;
-        const isRedeem = item.type === 'redeem';
-        return `
-          <div class="flex items-center justify-between bg-white/80 border border-stone-100 rounded-2xl px-4 py-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-8 h-8 rounded-xl flex items-center justify-center text-base shrink-0 ${
-                isPositive ? 'bg-amber-100 text-amber-600' : (isRedeem ? 'bg-sky-100 text-sky-600' : 'bg-rose-100 text-rose-600')
-              }">
-                ${isPositive ? '⭐' : (isRedeem ? '🎁' : '📝')}
-              </span>
-              <div class="min-w-0">
-                <div class="font-bold text-stone-800 text-sm truncate">${escapeHtml(item.title)}</div>
-                <div class="text-xs text-stone-400">${item.time}</div>
-              </div>
-            </div>
-            <div class="font-black text-base shrink-0 ml-2 ${isPositive ? 'text-amber-500' : 'text-sky-600'}">
-              ${isPositive ? '+' + item.delta : item.delta} ⭐
-            </div>
+      document.getElementById('logList').innerHTML = child.logs.length === 0
+        ? '<div style="color:#999;font-size:13px;">暂无记录</div>'
+        : child.logs.map(l => `
+          <div class="log-item">
+            <span>${l.time} · ${l.reason}</span>
+            <span class="${l.delta > 0 ? 'plus' : 'minus'}">${l.delta > 0 ? '+' + l.delta : l.delta} ⭐</span>
           </div>
-        `;
-      }).join('');
+        `).join('');
     }
 
-    function renderAll() {
-      renderHeaderControls();
-      renderHeroStarWall();
-      renderTasks();
-      renderRewards();
-      renderHistory();
+    render();
+    if (familyCode) {
+      bindAndPull(true);
     }
-
-    // 启动初始化
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      renderAll();
-    });
   </script>
 </body>
 </html>
